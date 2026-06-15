@@ -1,0 +1,5 @@
+constraints:
+  max_function_lines: 120
+  naming: camelCase
+  single_responsibility: moderate
+  dependency_depth_max: 4
