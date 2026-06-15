@@ -1,0 +1,10 @@
+{
+  "keywords": ["test", "testing", "coverage", "spec"],
+  "modules": [
+    { "id": "unit-tests", "description": "unit tests for each module", "acceptance": "covers all public functions" },
+    { "id": "integration-tests", "description": "integration test suite", "acceptance": "covers main flows" }
+  ],
+  "dependencies": [
+    { "from": "integration-tests", "to": "unit-tests" }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "keywords": [],
+  "modules": [
+    { "id": "core", "description": "main implementation", "acceptance": "meets all requirements" }
+  ],
+  "dependencies": []
+}

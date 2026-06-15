@@ -1,0 +1,12 @@
+{
+  "keywords": ["api", "endpoint", "route", "rest", "graphql", "middleware"],
+  "modules": [
+    { "id": "handler", "description": "request handler with input validation", "acceptance": "handles valid and invalid inputs" },
+    { "id": "validator", "description": "input schema validation", "acceptance": "rejects malformed requests" },
+    { "id": "service", "description": "business logic layer", "acceptance": "processes request correctly" }
+  ],
+  "dependencies": [
+    { "from": "handler", "to": "validator" },
+    { "from": "handler", "to": "service" }
+  ]
+}

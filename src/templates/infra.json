@@ -1,0 +1,10 @@
+{
+  "keywords": ["cli", "config", "logger", "error"],
+  "modules": [
+    { "id": "core", "description": "core implementation", "acceptance": "works end-to-end" },
+    { "id": "config", "description": "configuration loader", "acceptance": "loads from env and file" }
+  ],
+  "dependencies": [
+    { "from": "core", "to": "config" }
+  ]
+}

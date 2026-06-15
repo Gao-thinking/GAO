@@ -1,0 +1,12 @@
+{
+  "keywords": ["crud", "database", "cache", "queue", "migration", "storage"],
+  "modules": [
+    { "id": "repository", "description": "data access layer", "acceptance": "performs CRUD operations" },
+    { "id": "model", "description": "data model / schema definition", "acceptance": "validates required fields" },
+    { "id": "migration", "description": "schema migration scripts", "acceptance": "runs forward and rollback" }
+  ],
+  "dependencies": [
+    { "from": "repository", "to": "model" },
+    { "from": "migration", "to": "model" }
+  ]
+}

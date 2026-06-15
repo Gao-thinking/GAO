@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { load } from 'js-yaml';
 import { generatePrompt } from '../src/engine/prompt-gen.js';
 import type { Goal, ModuleGraph } from '../src/types.js';
 
@@ -20,26 +21,36 @@ describe('generatePrompt', () => {
     expect(result.constraints.maxFunctionLines).toBeDefined();
   });
 
-  it('instructions include goal', () => {
+  it('outputs valid YAML', () => {
     const result = generatePrompt(goal, graph);
-    expect(result.instructions).toContain('# Goal');
-    expect(result.instructions).toContain('implement rate limiter');
+    const parsed = load(result.instructions) as Record<string, unknown>;
+    expect(parsed.gao).toBe('implement rate limiter');
+    expect(parsed.mod).toBeDefined();
+    expect(parsed.rules).toBeDefined();
   });
 
-  it('instructions include module graph', () => {
+  it('compact output has mod with descriptions', () => {
     const result = generatePrompt(goal, graph);
-    expect(result.instructions).toContain('token-bucket');
-    expect(result.instructions).toContain('middleware');
+    const parsed = load(result.instructions) as { mod: Record<string, { d: string }> };
+    expect(parsed.mod['token-bucket'].d).toBe('sliding window counter');
+    expect(parsed.mod['middleware'].d).toBe('Express middleware');
   });
 
-  it('instructions include constraints', () => {
+  it('compact output includes dep links', () => {
     const result = generatePrompt(goal, graph);
-    expect(result.instructions).toContain('maxFunctionLines');
-    expect(result.instructions).toContain('naming');
+    const parsed = load(result.instructions) as { mod: Record<string, { dep?: string }> };
+    expect(parsed.mod['middleware'].dep).toBe('token-bucket');
   });
 
-  it('instructions include ascii graph', () => {
+  it('compact output includes constraints', () => {
     const result = generatePrompt(goal, graph);
-    expect(result.instructions).toContain('--->');
+    const parsed = load(result.instructions) as { rules: Record<string, unknown> };
+    expect(parsed.rules.maxFn).toBeDefined();
+    expect(parsed.rules.naming).toBeDefined();
+  });
+
+  it('output is significantly smaller than old format', () => {
+    const result = generatePrompt(goal, graph);
+    expect(result.instructions.length).toBeLessThan(350);
   });
 });

@@ -2,18 +2,16 @@ import type { VerificationCheck } from '../../types.js';
 
 export function formatReport(checks: VerificationCheck[], format: string): string {
   const passed = checks.every((c) => c.passed);
-  const summary = passed ? 'ALL CHECKS PASSED' : `${checks.filter((c) => !c.passed).length} CHECK(S) FAILED`;
+  const failCount = checks.filter((c) => !c.passed).length;
 
   if (format === 'json') {
-    return JSON.stringify({ passed, checks, summary }, null, 2);
+    return JSON.stringify({ passed, checks, summary: passed ? 'PASS' : `${failCount} FAIL` });
   }
 
-  const lines: string[] = ['Verification Report', '==================', ''];
-  for (const check of checks) {
-    lines.push(`  ${check.passed ? 'OK' : 'FAIL'} ${check.name}`);
-    lines.push(`    ${check.detail}`);
-    lines.push('');
+  const lines: string[] = [];
+  for (const c of checks) {
+    lines.push(`${c.passed ? '✓' : '✗'} ${c.name}: ${c.detail}`);
   }
-  lines.push(`Summary: ${summary}`);
+  lines.push(`→ ${passed ? 'PASS' : `FAIL (${failCount})`}`);
   return lines.join('\n');
 }

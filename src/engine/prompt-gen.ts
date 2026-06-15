@@ -1,32 +1,13 @@
-import type { Goal, ModuleGraph, ConstraintSpec, StructuredPrompt, ExecutionTrace } from '../types.js';
+import { dump } from 'js-yaml';
+import type { Goal, ModuleGraph, StructuredPrompt, ExecutionTrace } from '../types.js';
 import { getEffectiveConstraints } from './constraint.js';
 
-function renderAsciiGraph(graph: ModuleGraph): string {
-  const lines: string[] = [];
-  const depMap = new Map<string, string[]>();
-  for (const d of graph.dependencies) {
-    if (!depMap.has(d.from)) depMap.set(d.from, []);
-    depMap.get(d.from)!.push(d.to);
-  }
-
-  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const idToLetter = new Map<string, string>();
-  graph.modules.forEach((m, i) => idToLetter.set(m.id, letters[i] || `?${i}`));
-
-  for (const m of graph.modules) {
-    const letter = idToLetter.get(m.id) || '?';
-    const deps = depMap.get(m.id);
-    if (deps && deps.length > 0) {
-      for (const dep of deps) {
-        const depLetter = idToLetter.get(dep) || '?';
-        lines.push(`${letter}. ${m.id} ---> ${depLetter}. ${dep}`);
-      }
-    } else {
-      lines.push(`${letter}. ${m.id}`);
-    }
-  }
-
-  return lines.join('\n');
+interface CompactSpec {
+  gao: string;
+  why?: string;
+  mod: Record<string, { d: string; a?: string; dep?: string | string[] }>;
+  rules: Record<string, unknown>;
+  trace?: string[];
 }
 
 export function generatePrompt(
@@ -37,57 +18,42 @@ export function generatePrompt(
   const cwd = process.cwd();
   const constraints = getEffectiveConstraints(cwd, goal.constraints);
 
-  const sections: string[] = [
-    `# Goal`,
-    goal.what,
-    '',
-  ];
-
-  if (goal.why) {
-    sections.push(`Background: ${goal.why}`, '');
-  }
-
-  sections.push(
-    `## Module Graph`,
-    '```',
-    renderAsciiGraph(graph),
-    '```',
-    '',
-    `## Module Details`,
-  );
-
+  const mod: Record<string, { d: string; a?: string; dep?: string | string[] }> = {};
   for (const m of graph.modules) {
     const deps = graph.dependencies
       .filter((d) => d.from === m.id)
       .map((d) => d.to);
-    sections.push(
-      `### ${m.id}`,
-      `- Description: ${m.description}`,
-      m.acceptance ? `- Acceptance: ${m.acceptance}` : '',
-      `- Dependencies: ${deps.join(', ') || 'none'}`,
-      '',
-    );
+    const entry: { d: string; a?: string; dep?: string | string[] } = { d: m.description };
+    if (m.acceptance) entry.a = m.acceptance;
+    if (deps.length === 1) entry.dep = deps[0]!;
+    else if (deps.length > 1) entry.dep = deps;
+    mod[m.id] = entry;
   }
 
-  sections.push(`## Constraints`);
+  const SHORT_KEYS: Record<string, string> = {
+    maxFunctionLines: 'maxFn',
+    noHiddenState: 'noState',
+    singleResponsibility: 'strictSR',
+    dependencyDepthMax: 'depth',
+    naming: 'naming',
+    testCoverage: 'tests',
+  };
+  const rules: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(constraints)) {
-    sections.push(`- ${k}: ${v}`);
+    rules[SHORT_KEYS[k] || k] = v;
   }
-  sections.push('');
 
+  const spec: CompactSpec = { gao: goal.what, mod, rules };
+  if (goal.why && goal.why !== goal.what) spec.why = goal.why;
   if (trace && trace.decisions.length > 0) {
-    sections.push(
-      `## Execution Trace`,
-      ...trace.decisions.map((d) => `- [${d.timestamp}] ${d.what}: ${d.why}`),
-      '',
-    );
+    spec.trace = trace.decisions.map((d) => `${d.what}: ${d.why.slice(0, 60)}`);
   }
 
   return {
     goal,
     graph,
     constraints,
-    instructions: sections.filter(Boolean).join('\n'),
+    instructions: dump(spec, { lineWidth: 120 }).trimEnd(),
     trace,
   };
 }

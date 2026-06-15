@@ -8,6 +8,7 @@ import { readTrace } from '../../memory/trace.js';
 import type { Goal, ModuleGraph } from '../../types.js';
 
 export const promptCommand = new Command('prompt')
+  .alias('p')
   .description('Generate structured prompt from ModuleGraph')
   .option('-f, --file <path>', 'module graph YAML file path')
   .option('-o, --output <path>', 'output file path')
@@ -16,6 +17,7 @@ export const promptCommand = new Command('prompt')
 
     let goal: Goal | null;
     let graph: ModuleGraph | null;
+
     if (options?.file) {
       const raw = load(readFileSync(options.file, 'utf-8')) as { graph?: ModuleGraph };
       graph = raw.graph || (raw as ModuleGraph) || null;
@@ -26,21 +28,18 @@ export const promptCommand = new Command('prompt')
     }
 
     if (!graph) {
-      console.error('No module graph found. Run `gao graph` first or provide --file.');
+      console.error('No module graph. Run `gao g` or `gao graph` first, or use --file.');
       process.exit(1);
     }
-    if (!goal) {
-      goal = { what: 'untitled task' };
-    }
+    if (!goal) goal = { what: 'untitled task' };
 
     const trace = readTrace(cwd);
     const prompt = generatePrompt(goal, graph, trace);
 
     if (options?.output) {
-      const outPath = resolve(cwd, options.output);
-      writeFileSync(outPath, prompt.instructions, 'utf-8');
-      process.stdout.write(`Prompt written to ${outPath}\n`);
+      writeFileSync(resolve(cwd, options.output), prompt.instructions, 'utf-8');
+      process.stdout.write(`Written to ${options.output}\n`);
     } else {
-      process.stdout.write(prompt.instructions);
+      process.stdout.write(prompt.instructions + '\n');
     }
   });
