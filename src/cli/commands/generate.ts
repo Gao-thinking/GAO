@@ -9,12 +9,18 @@ import type { Goal } from '../../types.js';
 
 export const generateCommand = new Command('generate')
   .alias('g')
-  .description('One-shot: intent → structured prompt (compact YAML)')
-  .argument('[text]', 'natural language goal description')
-  .option('-i, --interactive', 'run in interactive mode')
-  .option('-v, --verbose', 'output expanded Markdown instead of compact YAML')
-  .option('-o, --output <path>', 'write to file instead of stdout')
-  .action(async (text?: string, options?: { interactive?: boolean; verbose?: boolean; output?: string }) => {
+  .description('one-shot: intent → compact YAML prompt')
+  .argument('[text]', 'natural language goal, e.g. "implement JWT auth for API"')
+  .option('-i, --interactive', 'run in interactive wizard mode')
+  .option('-o, --output <path>', 'write prompt to file')
+  .addHelpText('after', `
+Examples:
+  $ gao g "implement JWT auth"             compact YAML prompt
+  $ gao g -i                                interactive wizard
+  $ gao g "rate limiter" -o prompt.yml      write to file
+  $ gao g "REST API with PostgreSQL"        auto-merges api+data presets
+  `)
+  .action(async (text?: string, options?: { interactive?: boolean; output?: string }) => {
     let goal: Goal;
 
     if (options?.interactive || !text) {

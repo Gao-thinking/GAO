@@ -12,7 +12,7 @@ export function checkNaming(dir: string, style: string): VerificationCheck {
       const entries = readdirSync(d, { withFileTypes: true });
       for (const entry of entries) {
         const full = join(d, entry.name);
-        if (entry.isDirectory() && entry.name !== 'node_modules' && !entry.name.startsWith('.')) {
+        if (entry.isDirectory() && entry.name !== 'node_modules' && entry.name !== 'dist' && !entry.name.startsWith('.')) {
           walk(full);
         } else if (entry.isFile() && TS_EXTS.has(extname(entry.name))) {
           checkFile(full);

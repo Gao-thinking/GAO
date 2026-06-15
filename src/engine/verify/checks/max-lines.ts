@@ -10,7 +10,7 @@ function collectSourceFiles(dir: string): string[] {
     const entries = readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
       const full = join(dir, entry.name);
-      if (entry.isDirectory() && entry.name !== 'node_modules' && !entry.name.startsWith('.')) {
+      if (entry.isDirectory() && entry.name !== 'node_modules' && entry.name !== 'dist' && !entry.name.startsWith('.')) {
         files.push(...collectSourceFiles(full));
       } else if (entry.isFile() && SOURCE_EXTS.has(extname(entry.name))) {
         files.push(full);

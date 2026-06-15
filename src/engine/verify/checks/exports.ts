@@ -11,7 +11,7 @@ export function checkExportCompleteness(dir: string): VerificationCheck {
     try {
       for (const e of readdirSync(d, { withFileTypes: true })) {
         const full = join(d, e.name);
-        if (e.isDirectory() && e.name !== 'node_modules' && !e.name.startsWith('.')) {
+        if (e.isDirectory() && e.name !== 'node_modules' && e.name !== 'dist' && !e.name.startsWith('.')) {
           walk(full);
         } else if (e.isFile() && TS_EXTS.has(extname(e.name))) {
           files.push(full);
@@ -49,7 +49,7 @@ export function checkUnusedExports(dir: string): VerificationCheck {
     try {
       for (const e of readdirSync(d, { withFileTypes: true })) {
         const full = join(d, e.name);
-        if (e.isDirectory() && e.name !== 'node_modules' && !e.name.startsWith('.')) {
+        if (e.isDirectory() && e.name !== 'node_modules' && e.name !== 'dist' && !e.name.startsWith('.')) {
           walk(full);
         } else if (e.isFile() && TS_EXTS.has(extname(e.name))) {
           files.push(full);

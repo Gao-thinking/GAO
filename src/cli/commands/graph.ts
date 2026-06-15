@@ -7,8 +7,17 @@ import { appendDecision } from '../../memory/trace.js';
 import type { Goal } from '../../types.js';
 
 export const graphCommand = new Command('graph')
-  .description('Decompose Goal into ModuleGraph')
-  .option('-f, --file <path>', 'goal YAML file path')
+  .description('decompose Goal into module dependency graph')
+  .option('-f, --file <path>', 'goal YAML file (from gao plan)')
+  .addHelpText('after', `
+Second step of the pipeline. Reads goal from session (after plan) or --file.
+Output can be piped to \`gao prompt\`.
+
+Examples:
+  $ gao plan "rate limiter" | gao graph -f -    pipe from plan
+  $ gao graph --file goal.yml                    from file
+  $ gao graph                                    from session
+  `)
   .action(async (options?: { file?: string }) => {
     const cwd = process.cwd();
 
@@ -21,7 +30,7 @@ export const graphCommand = new Command('graph')
     }
 
     if (!goal || !goal.what) {
-      console.error('No goal found. Run `gao plan` first or provide --file.');
+      console.error('No goal found. Run `gao plan` first or use --file.');
       process.exit(1);
     }
 

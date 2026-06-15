@@ -9,7 +9,7 @@ export function checkCoverage(dir: string, graph: ModuleGraph): VerificationChec
       const entries = readdirSync(d, { withFileTypes: true });
       for (const entry of entries) {
         const full = d + '/' + entry.name;
-        if (entry.isDirectory() && entry.name !== 'node_modules' && !entry.name.startsWith('.')) {
+        if (entry.isDirectory() && entry.name !== 'node_modules' && entry.name !== 'dist' && !entry.name.startsWith('.')) {
           result.push(...collectFiles(full));
         } else if (entry.isFile()) {
           result.push(basename(entry.name, extname(entry.name)).toLowerCase());

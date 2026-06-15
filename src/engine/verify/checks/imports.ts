@@ -9,7 +9,7 @@ function walkFiles(dir: string): string[] {
   try {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, e.name);
-      if (e.isDirectory() && e.name !== 'node_modules' && !e.name.startsWith('.')) {
+      if (e.isDirectory() && e.name !== 'node_modules' && e.name !== 'dist' && !e.name.startsWith('.')) {
         files.push(...walkFiles(full));
       } else if (e.isFile() && TS_EXTS.has(extname(e.name))) {
         files.push(full);

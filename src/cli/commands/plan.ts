@@ -7,9 +7,16 @@ import { appendDecision } from '../../memory/trace.js';
 import type { Goal } from '../../types.js';
 
 export const planCommand = new Command('plan')
-  .description('Convert intent to structured Goal')
-  .argument('[text]', 'natural language goal description')
-  .option('-i, --interactive', 'run in interactive mode')
+  .description('parse intent into structured Goal (YAML)')
+  .argument('[text]', 'natural language goal')
+  .option('-i, --interactive', 'interactive input mode')
+  .addHelpText('after', `
+First step of the pipeline. Output can be piped to \`gao graph\`.
+
+Examples:
+  $ gao plan "implement rate limiter"         parse and output YAML
+  $ gao plan -i                               interactive wizard
+  `)
   .action(async (text?: string, options?: { interactive?: boolean }) => {
     let goal: Goal;
 
