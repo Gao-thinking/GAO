@@ -1,17 +1,24 @@
 {
-  "name": "gao",
+  "name": "@gao-thinking/gao",
   "version": "0.1.0",
-  "description": "Great AI Orchestrator — structured control layer for AI software engineering",
+  "description": "Great AI Orchestrator — 把模糊想法变成结构化 AI 编程提示词",
   "type": "module",
   "bin": {
     "gao": "./dist/index.js"
   },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
+    "prepare": "tsup",
     "build": "tsup",
     "dev": "tsup --watch",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm test && pnpm run typecheck"
   },
   "dependencies": {
     "commander": "^12.0.0",
@@ -26,5 +33,23 @@
   },
   "engines": {
     "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Gao-thinking/GAO.git"
+  },
+  "keywords": [
+    "ai",
+    "prompt",
+    "cli",
+    "orchestrator",
+    "coding",
+    "claude",
+    "cursor",
+    "copilot"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
   }
 }

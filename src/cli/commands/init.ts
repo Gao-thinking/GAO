@@ -1,9 +1,9 @@
-import { Command } from 'commander';
 import { existsSync, mkdirSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { dump } from 'js-yaml';
 import * as readline from 'node:readline/promises';
 import { stdin, stdout } from 'node:process';
+import { Command } from 'commander';
 
 interface ProjectProfile {
   naming: string;
@@ -12,7 +12,6 @@ interface ProjectProfile {
 }
 
 function detectProject(cwd: string): ProjectProfile | null {
-  // Node.js / TypeScript
   const pkgPath = resolve(cwd, 'package.json');
   if (existsSync(pkgPath)) {
     try {
@@ -26,7 +25,6 @@ function detectProject(cwd: string): ProjectProfile | null {
     } catch { /* fall through */ }
   }
 
-  // Python
   const pyFiles = ['pyproject.toml', 'setup.py', 'setup.cfg', 'Pipfile'];
   for (const f of pyFiles) {
     if (existsSync(resolve(cwd, f))) {
@@ -34,12 +32,10 @@ function detectProject(cwd: string): ProjectProfile | null {
     }
   }
 
-  // Go
   if (existsSync(resolve(cwd, 'go.mod'))) {
     return { naming: 'camelCase', maxFn: 80, depth: 4 };
   }
 
-  // Rust
   if (existsSync(resolve(cwd, 'Cargo.toml'))) {
     return { naming: 'snake_case', maxFn: 100, depth: 3 };
   }
@@ -48,15 +44,15 @@ function detectProject(cwd: string): ProjectProfile | null {
 }
 
 export const initCommand = new Command('init')
-  .description('initialize .gao/ constraints in current project')
-  .option('-f, --force', 'overwrite existing .gao/')
+  .description('set up quality rules for this project')
+  .option('-f, --force', 'overwrite existing settings')
   .addHelpText('after', `
-Detects project language from package.json, go.mod, Cargo.toml, etc.
-Generates sensible defaults for naming, line limits, and dependency depth.
+Looks at your package.json, go.mod, Cargo.toml, etc. to guess good defaults.
+Creates .gao/constraints.yml with rules like "max 40 lines per function".
 
 Examples:
-  $ gao init              auto-detect and create .gao/
-  $ gao init --force      overwrite existing config
+  $ gao init             auto-detect and create .gao/constraints.yml
+  $ gao init --force     overwrite existing config
   `)
   .action(async (options?: { force?: boolean }) => {
     const cwd = process.cwd();
@@ -66,10 +62,10 @@ Examples:
       const entries = readdirSync(gaoDir);
       if (entries.length > 0) {
         const rl = readline.createInterface({ input: stdin, output: stdout });
-        const answer = await rl.question('.gao/ already exists. Overwrite? (y/N) ');
+        const answer = await rl.question('.gao/ already exists. Overwrite? (y/N): ');
         rl.close();
         if (answer.toLowerCase() !== 'y') {
-          process.stdout.write('Aborted.\n');
+          console.log('No changes made.');
           return;
         }
       }
@@ -89,7 +85,7 @@ Examples:
         single_responsibility: 'strict',
         dependency_depth_max: detected.depth,
       };
-      process.stdout.write(`Detected: ${detected.naming} project\n`);
+      console.log('Detected: ' + detected.naming + ' project');
     } else {
       constraints = {
         max_function_lines: 40,
@@ -97,11 +93,10 @@ Examples:
         single_responsibility: 'strict',
         dependency_depth_max: 3,
       };
-      process.stdout.write('No project config detected, using defaults.\n');
+      console.log('Could not detect project type — using safe defaults.');
     }
 
     writeFileSync(resolve(gaoDir, 'constraints.yml'), dump({ constraints }));
-    process.stdout.write(`Created ${resolve(gaoDir, 'constraints.yml')}\n`);
+    console.log('Created ' + resolve(gaoDir, 'constraints.yml'));
+    console.log('You can edit this file to adjust the rules anytime.');
   });
-
-
