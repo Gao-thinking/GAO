@@ -1,6 +1,6 @@
 {
   "name": "@gao-thinking/gao",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Great AI Orchestrator — 把模糊想法变成结构化 AI 编程提示词",
   "type": "module",
   "bin": {
@@ -8,6 +8,7 @@
   },
   "files": [
     "dist/",
+    "tools/",
     "README.md",
     "LICENSE"
   ],
